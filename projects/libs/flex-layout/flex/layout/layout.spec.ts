@@ -331,7 +331,7 @@ describe('layout directive', () => {
       mediaController.activate('lg');
       expectNativeEl(fixture).not.toHaveStyle(
         {
-          'flex-wrap': 'reverse-wrap',
+          'flex-wrap': 'wrap-reverse',
         },
         styler,
       );

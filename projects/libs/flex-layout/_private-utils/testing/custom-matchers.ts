@@ -9,13 +9,15 @@ export interface NgMatchers<R = unknown> {
   toHaveMap(expected: { [k: string]: string }): R;
   toHaveCssClass(expected: string): R;
   toHaveAttributes(expected: { [k: string]: string }): R;
-  toHaveStyle(expected: { [k: string]: string } | string, styler?: StyleUtils): R;
-  toHaveCSS(expected: { [k: string]: string } | string, styler?: StyleUtils): R;
+  toHaveStyle(expected: { [k: string]: string } | string, styler: StyleUtils): R;
+  toHaveCSS(expected: { [k: string]: string } | string, styler: StyleUtils): R;
 }
 
+// Vitest's Assertion and AsymmetricMatchersContaining both extend Matchers,
+// so augmenting Matchers adds the custom matchers to both.
 declare module 'vitest' {
-  interface Assertion<T = any> extends NgMatchers<T> {}
-  interface AsymmetricMatchersContaining extends NgMatchers {}
+  interface Matchers<R extends void | Promise<void> = void | Promise<void>, T = unknown>
+    extends NgMatchers<R> {}
 }
 
 expect.extend({
@@ -148,6 +150,13 @@ function hasPrefixedStyles(
   value = value.trim();
   let elHasStyle = styler.lookupStyle(actual, key, inlineOnly) === value;
   if (!elHasStyle) {
+    // The DOM may serialize an equivalent value in a shorter form, such as
+    // `1e-9px` for `0.000000001px` or `dense` for `row dense`.
+    const serialized = serializeStyle(actual, key, value);
+    elHasStyle =
+      serialized !== null && styler.lookupStyle(actual, key, inlineOnly) === serialized;
+  }
+  if (!elHasStyle) {
     const prefixedStyles = applyCssPrefixes({ [key]: value });
     Object.keys(prefixedStyles).forEach((prop) => {
       elHasStyle =
@@ -156,6 +165,13 @@ function hasPrefixedStyles(
     });
   }
   return { elHasStyle, current };
+}
+
+/** How the element's DOM serializes `value` for `prop`, or null if the value is invalid. */
+function serializeStyle(el: HTMLElement, prop: string, value: string): string | null {
+  const probe = el.ownerDocument.createElement('div');
+  probe.style.setProperty(prop, value);
+  return probe.style.getPropertyValue(prop) || null;
 }
 
 function elementText(n: any): string {
