@@ -96,7 +96,7 @@
     "@babel/core": "7.29.6",
     "esbuild": "0.28.2",
     "hono": "4.13.7",
-    "http-proxy-middleware": "2.0.10",
+    "http-proxy-middleware": "2.0.12",
     "joi": "^17.13.9",
     "js-yaml": "4.3.2",
     "piscina": "5.3.2",
@@ -115,8 +115,12 @@
     },
     "postcss-selector-parser": "7.1.6",
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.1"
-    }
+      "minimatch": "^11.0.10"
+    },
+    "websocket-driver": "^0.8.3",
+    "css-what": "^8.1.0",
+    "parse5": "^8.1.1",
+    "hast-util-raw": "^9.2.2"
   },
   "volta": {
     "node": "24.15.0"
