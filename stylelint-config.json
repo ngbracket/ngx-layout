@@ -25,7 +25,6 @@
         "ignore": ["consecutive-duplicates-with-different-values"]
       }
     ],
-    "declaration-block-single-line-max-declarations": 1,
     "declaration-property-value-disallowed-list": [
       { "/.*/": ["initial"] },
       { "message": "The `initial` value is not supported in IE." }
